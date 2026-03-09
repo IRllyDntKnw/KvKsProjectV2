@@ -1,5 +1,6 @@
 import os
 import re
+import csv
 import json
 import winreg
 
@@ -42,3 +43,20 @@ def find_kovaaks():
             return candidate
     
     return None
+
+def parse_stats():
+    # for entry in os.scandir(os.path.join(find_kovaaks(), "FPSAimTrainer", "stats")):
+    entry = os.path.join(find_kovaaks(), "FPSAimTrainer", "stats", "Whisphere - Challenge - 2026.03.08-21.53.03 Stats")
+    with open(entry, 'r') as f:
+        csv_reader = csv.reader(f)
+        for row in csv_reader:
+            print(row)
+    return 0
+
+parse_stats()
+"""kovaaks_path = find_kovaaks()
+if kovaaks_path:
+    stats_path = os.path.join(kovaaks_path, "FPSAimTrainer", "stats")
+    print("Kovaaks stats folder found at: ", stats_path)
+else:
+    print("could not find Kovaak's installation folder automatically.")"""
