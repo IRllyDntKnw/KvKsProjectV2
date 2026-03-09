@@ -34,3 +34,11 @@ def find_kovaaks():
     """
     returns the full path to FPSAimTrainer installation folder, or None if not found
     """
+    libraries = find_steam_libraries()
+
+    for lib in libraries:
+        candidate = os.path.join(lib, "steamapps", "common", "FPSAimTrainer")
+        if os.path.exists(candidate):
+            return candidate
+    
+    return None
