@@ -1,8 +1,12 @@
 import os
 import re
 import csv
+import sqlite3
 import json
 import winreg
+
+conn = sqlite3.connect("kovaaks_stats.db")
+cursor = conn.cursor()
 
 def get_steam_path_from_registry():
     try:
@@ -46,12 +50,47 @@ def find_kovaaks():
 
 def parse_stats():
     # for entry in os.scandir(os.path.join(find_kovaaks(), "FPSAimTrainer", "stats")):
-    entry = os.path.join(find_kovaaks(), "FPSAimTrainer", "stats", "Whisphere - Challenge - 2026.03.08-21.53.03 Stats")
-    with open(entry, 'r') as f:
+    scenarios = set()
+    statsdir = os.path.join(find_kovaaks(), "FPSAimTrainer", "stats")
+    # testpath = "E:\SteamLibrary\steamapps\common\FPSAimTrainer\FPSAimTrainer\stats\Whisphere - Challenge - 2025.09.29-12.20.46 Stats.csv"
+    for entry in os.scandir(statsdir):        
+        filename = entry.name
+        scenario, _ = filename.rsplit(" - ", 1)   
+        scenarios.add(scenario)
+
+        cursor.execute(
+            "SELECT 1 FROM parsed_files WHERE filename=?",
+            (filename,)
+        )
+
+        if cursor.fetchone():
+            continue
+            
+        data = parse_csv(entry)
+
+        insert_run(cursor, data)
+
+        cursor.execute(
+            "INSERT INTO parsed_files VALUES (?, CURRENT_TIMESTAMP)",
+            (filename,)
+        )
+
+        conn.commit
+
+    return 
+
+def parse_csv(file):
+    # find scores field in csv
+    with open (file, 'r') as f:
         csv_reader = csv.reader(f)
         for row in csv_reader:
-            print(row)
-    return 0
+            # print(row)
+            if (len(row) > 0 and row[0] == "Score:"):
+                score = row[1]
+                print(score)
+                break
+
+    return
 
 parse_stats()
 """kovaaks_path = find_kovaaks()
