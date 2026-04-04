@@ -77,12 +77,17 @@ def insert_run(cursor, data: dict):
 
 def parse_stats():
     # for entry in os.scandir(os.path.join(find_kovaaks(), "FPSAimTrainer", "stats")):
+    initialize_db()
     scenarios = set()
     statsdir = os.path.join(find_kovaaks(), "FPSAimTrainer", "stats")
     # testpath = "E:\SteamLibrary\steamapps\common\FPSAimTrainer\FPSAimTrainer\stats\Whisphere - Challenge - 2025.09.29-12.20.46 Stats.csv"
-    for entry in os.scandir(statsdir):        
+    for entry in os.scandir(statsdir):
+        if not entry.name.endswith(".csv"):
+            continue
+
         filename = entry.name
-        scenario, _ = filename.rsplit(" - ", 1)   
+        scenario, date = parse_filename(filename)  
+        date = date.replace(" Stats.csv", "")
         scenarios.add(scenario)
 
         cursor.execute(
@@ -92,8 +97,14 @@ def parse_stats():
 
         if cursor.fetchone():
             continue
-            
-        data = parse_csv(entry)
+
+        data = {
+            "filename":filename,
+            "scenario": scenario,
+            "run_date": date        
+        } 
+
+        data.update({"score": parse_csv_for_score(entry)})
 
         insert_run(cursor, data)
 
@@ -102,7 +113,7 @@ def parse_stats():
             (filename,)
         )
 
-        conn.commit
+        conn.commit()
 
     return 
 
