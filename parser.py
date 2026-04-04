@@ -92,16 +92,13 @@ def parse_filename(filename):
 
 def parse_csv_for_score(path) -> float: 
     # find scores field in csv
-    with open (file, 'r') as f:
+    with open (path, 'r') as f:
         csv_reader = csv.reader(f)
         for row in csv_reader:
-            # print(row)
-            if (len(row) > 0 and row[0] == "Score:"):
-                score = row[1]
-                print(score)
-                break
+            if (row and row[0] == "Score:"):
+                return float(row[1])
+    return None
 
-    return
 
 parse_stats()
 """kovaaks_path = find_kovaaks()
