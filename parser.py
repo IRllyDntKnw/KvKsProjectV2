@@ -48,6 +48,13 @@ def find_kovaaks():
     
     return None
 
+def insert_run(cursor, data: dict):
+    cursor.execute("""
+    INSERT INTO runs (filename, scenario, run_date, score)
+    VALUES (?, ?, ?, ?)
+    """, (data["filename"], data["scenario"], data["run_date"], data["score"]))  
+    
+
 def parse_stats():
     # for entry in os.scandir(os.path.join(find_kovaaks(), "FPSAimTrainer", "stats")):
     scenarios = set()
