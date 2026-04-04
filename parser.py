@@ -8,6 +8,26 @@ import winreg
 conn = sqlite3.connect("kovaaks_stats.db")
 cursor = conn.cursor()
 
+def initialize_db():
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS runs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        filename TEXT UNIQUE,
+        scenario TEXT,
+        run_date TEXT,
+        score INTEGER
+    )
+    """)
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS parsed_files (
+        filename TEXT PRIMARY KEY,
+        parsed_at TEXT
+    )
+    """)
+
+    conn.commit()
+
+
 def get_steam_path_from_registry():
     try:
         key = winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam")
