@@ -79,7 +79,18 @@ def parse_stats():
 
     return 
 
-def parse_csv(file):
+def parse_filename(filename):
+    name = filename.replace("Stats.csv", "")
+
+    parts = name.split(" - ")
+
+    date = parts[-1]
+
+    scenario = " - ".join(parts[:-1])
+
+    return scenario, date
+
+def parse_csv_for_score(path) -> float: 
     # find scores field in csv
     with open (file, 'r') as f:
         csv_reader = csv.reader(f)
